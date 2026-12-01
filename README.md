@@ -30,6 +30,14 @@ Warehouse address:<https://github.com/juicefries/jbge>
 
 `fct-lwjgl`-`1.0.6`
 
+#Fuck
+
+The stupid AI already said not to access outside the workspace, but it still damn accessed it.  
+Damn it, messing things up.  
+fct-core is a library that shouldn’t exist.
+
+Fuck! fuck! fuck!
+
 ```xml
 <dependency>
     <groupId>io.github.juicefries</groupId>
