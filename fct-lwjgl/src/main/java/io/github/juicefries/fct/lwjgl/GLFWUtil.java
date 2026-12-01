@@ -45,9 +45,10 @@ import org.lwjgl.glfw.GLFWVidMode;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.system.MemoryUtil;
 
+@ApiSign.InternalApi
 public class GLFWUtil {
 
-    public final static Lock lock = Lock.create();
+    public final static Lock lock = Lock.build("GLFW UTIL");
 
     // ========================= InputMode =========================
 

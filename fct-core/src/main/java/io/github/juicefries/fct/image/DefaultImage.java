@@ -26,8 +26,8 @@
 package io.github.juicefries.fct.image;
 
 import io.github.juicefries.fct.Image;
+import io.github.juicefries.fct.sign.ApiSign;
 import io.github.juicefries.fct.sign.Copyable;
-import io.github.juicefries.fct.sign.Readonly;
 import java.nio.ByteBuffer;
 import java.util.Objects;
 
@@ -36,7 +36,8 @@ import org.jetbrains.annotations.NotNull;
 /**
  * 默认图片实现
  */
-public class DefaultImage extends Image implements Copyable, Readonly,Cloneable {
+@ApiSign.ReadOnly
+public class DefaultImage extends Image implements Copyable,Cloneable {
 
     protected int width;
     protected int height;

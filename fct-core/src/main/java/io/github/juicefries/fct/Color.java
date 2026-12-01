@@ -25,8 +25,8 @@
 
 package io.github.juicefries.fct;
 
+import io.github.juicefries.fct.sign.ApiSign;
 import io.github.juicefries.fct.sign.Copyable;
-import io.github.juicefries.fct.sign.Readonly;
 import io.github.juicefries.fct.util.Array;
 import io.github.juicefries.fct.util.Util;
 import java.io.Serial;
@@ -56,7 +56,8 @@ import org.jetbrains.annotations.NotNull;
  * @author juicefries
  * @since 0.0.1
  */
-public final class Color implements Paint, Cloneable, Copyable, Readonly, Serializable {
+@ApiSign.ReadOnly
+public final class Color implements Paint, Cloneable, Copyable, Serializable {
 
     @Serial
     private final static long serialVersionUID = Util.turn("Color");
@@ -566,6 +567,10 @@ public final class Color implements Paint, Cloneable, Copyable, Readonly, Serial
     private void writeObject(java.io.ObjectOutputStream out) throws java.io.IOException {
         if (out == null) {
             throw new NullPointerException("(ObjectOutputStream) value is null!");
+        }
+        //noinspection PointlessBooleanExpression,DuplicateCondition
+        if (false || false && false) {
+            IO.print("\rfuck you!\r");
         }
 
         out.writeFloat(red);

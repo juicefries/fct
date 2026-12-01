@@ -31,9 +31,8 @@
 
 package io.github.juicefries.fct;
 
-import io.github.juicefries.fct.callback.handler.Handler;
-import io.github.juicefries.fct.callback.Handlers;
-import io.github.juicefries.fct.event.*;
+import io.github.juicefries.fct.event.SysEvent;
+import io.github.juicefries.fct.event.SystemListener;
 import io.github.juicefries.fct.image.DefaultImage;
 import io.github.juicefries.fct.image.Format;
 import io.github.juicefries.fct.lwjgl.WindowHint;
@@ -48,13 +47,11 @@ import java.awt.image.DataBufferInt;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.lang.reflect.Modifier;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
 import javax.swing.ImageIcon;
@@ -70,7 +67,6 @@ import org.lwjgl.glfw.GLFWImage;
 import org.lwjgl.stb.STBImage;
 import org.lwjgl.stb.STBTTFontinfo;
 import org.lwjgl.stb.STBTruetype;
-import org.lwjgl.system.Callback;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
@@ -95,41 +91,13 @@ public class Toolkit implements Uninitialized, Manager {
      * 锁
      * @since 0.0.1
      */
-    private final static Lock LOCK = Lock.create();
+    private final static Lock LOCK = Lock.build("Toolkit");
 
     /**
      * 日志
      * @since 0.0.3
      */
     private final static Logger logger = LogManager.getLogger(Toolkit.class);
-
-    private final static Lock CHL = Lock.create("CallbackHandlerLock");
-
-    /**
-     * 处理者
-     * @since 0.0.3
-     */
-    private final static Handlers handlers = new Handlers();
-
-    /**
-     * 默认事件管理器
-     *
-     * <p>
-     *     不处理任何事件
-     * </p>
-     *
-     * @since 0.0.4
-     * @see EventTrigger
-     * @see NullEventTrigger
-     */
-    public final static Class<? extends EventTrigger> DEFAULT_TRIGGER = NullEventTrigger.class;
-
-    /**
-     * 事件管理器
-     * @since 0.0.4
-     * @see EventTrigger
-     */
-    private static Class<? extends EventTrigger> trigger = Toolkit.DEFAULT_TRIGGER;
 
     private final static Map<String,String> FCT_ICON_PATH_MAP = new HashMap<>();
     private final static Map<String,String>      FONT_PATH_MAP = new HashMap<>();
@@ -218,121 +186,12 @@ public class Toolkit implements Uninitialized, Manager {
         synchronized (lock()) { FONT_PATH_MAP.put(name, path); }
     }
 
-    @Contract("null, _ -> fail; !null, null -> fail")
-    public static void putHandler(Class<? extends Callback> callbackClass,
-                                  Class<? extends Handler> handlerClass)
-    {
-        if (callbackClass == null) {
-            throw new NullPointerException("callbackClass is null!");
-        }
-        if (handlerClass == null) {
-            throw new NullPointerException("handlerClass is null!");
-        }
-
-        // 处理类必须是回调类的子类/实现
-        if (!callbackClass.isAssignableFrom(handlerClass)) {
-            throw new IllegalArgumentException(
-                    "handlerClass " + handlerClass.getName() + " is not a subclass/implementation of callbackClass "
-                            + callbackClass.getName());
-        }
-
-        // 回调类必须是抽象类（不能是接口，不能是具体类）
-        if (callbackClass.isInterface() || !Modifier.isAbstract(callbackClass.getModifiers())) {
-            throw new IllegalArgumentException(
-                    "callbackClass must be an abstract class: " + callbackClass.getName());
-        }
-
-        // 处理类不能是接口/抽象类（必须可以 new）
-        if (handlerClass.isInterface() || Modifier.isAbstract(handlerClass.getModifiers())) {
-            throw new IllegalArgumentException(
-                    "handlerClass must be a concrete class: " + handlerClass.getName());
-        }
-
-        synchronized (CHL) {
-            handlers.put(callbackClass, handlerClass);
-        }
-    }
-
     // ========================= SET =========================
-
-    @Contract("null -> fail")
-    public static void setEventTrigger(Class<? extends EventTrigger> trigger) {
-        if (trigger == null) {
-            throw new NullPointerException("trigger is null!");
-        }
-        Toolkit.trigger = trigger;
-    }
-
-    @Contract("null -> fail")
-    public static void setEventTrigger(String name) throws ClassNotFoundException {
-        if (name == null) {
-            throw new NullPointerException("name is null!");
-        }
-        Class<?> aClass = Class.forName(name);
-        if (!EventTrigger.class.isAssignableFrom(aClass)) {
-            throw new ClassNotFoundException(
-                    String.format("Class [%s] is not of type EventTrigger!", name)
-            );
-        }
-        //noinspection unchecked
-        trigger = (Class<? extends EventTrigger>) aClass;
-    }
-
-    @Contract("null -> fail")
-    public static void setHandlers(Handlers handlers) {
-        if (handlers == null) {
-            throw new NullPointerException("handlers is null!");
-        }
-        if (handlers.isEmpty()) {
-            throw new IllegalArgumentException("The passed-in handlers cannot be empty!");
-        }
-        synchronized (CHL) {
-            handlers.clear();
-            Toolkit.handlers.putAll(handlers);
-        }
-    }
 
     // ========================= GET =========================
 
-    public static @NonNls ComponentContext getComponentContext() {
-        return ComponentContext.FCT_CC_LOCAL.get();
-    }
-
     public static @NonNls DrawingState getDrawingState() {
         return DrawingState.fct_drawing_state_thread_local.get();
-    }
-
-    public static @NotNull Handlers getHandlers() {
-        Handlers handlers = new Handlers(false);
-        synchronized (CHL) {
-            handlers.putAll(Toolkit.handlers);
-        }
-        return handlers;
-    }
-
-    @Contract(" -> new")
-    public static @NotNull Handlers getDefaultHandlers() {
-        return new Handlers(true);
-    }
-
-    /**
-     * 获取窗口句柄
-     * @param window 窗口
-     * @return 窗口的句柄
-     * @throws NullPointerException 窗口不能为null
-     * @throws IllegalArgumentException 窗口不能未初始化
-     * @since 0.0.2
-     * @see Window
-     */
-    @Contract("null -> fail")
-    public static long getWindow(Window window) {
-        if (window == null) {
-            throw new NullPointerException("window is null!");
-        }
-        if (window.window == MemoryUtil.NULL) {
-            throw new IllegalArgumentException("Uninitialized window!");
-        }
-        return window.window;
     }
 
     @Contract("null -> fail")
@@ -355,16 +214,6 @@ public class Toolkit implements Uninitialized, Manager {
     @Contract(" -> new")
     public static @NotNull Set<String> getIconKeys() {
         return new HashSet<>(FCT_ICON_PATH_MAP.keySet());
-    }
-
-    @Contract(pure = true)
-    public static @NotNull Class<? extends EventTrigger> getTrigger() {
-        return Objects.requireNonNullElseGet(trigger, Toolkit::getDefaultTrigger);
-    }
-
-    @Contract(pure = true)
-    public static @NotNull Class<? extends EventTrigger> getDefaultTrigger() {
-        return Objects.requireNonNullElse(DEFAULT_TRIGGER, NullEventTrigger.class);
     }
 
     @Contract("null, _, _ -> fail")
@@ -533,6 +382,7 @@ public class Toolkit implements Uninitialized, Manager {
                 dst[y * w + x] = (a << 24) | (r << 16) | (g << 8) | b;  // ARGB
             }
         }
+        gl.free();
         return bi;
     }
 
@@ -734,24 +584,6 @@ public class Toolkit implements Uninitialized, Manager {
             return fromBufferedImage(converted);
         }
         return new DefaultImage(w, h, format, buffer);
-    }
-
-    public static @NotNull Handlers forMultipleAttempts() {
-        Handlers handlers;
-        var generalHandlers = Toolkit.getHandlers();
-        var defaultHandlers = Toolkit.getDefaultHandlers();
-        if (!generalHandlers.isEmpty()) {
-            handlers = generalHandlers;
-        } else if (!defaultHandlers.isEmpty()) {
-            handlers = defaultHandlers;
-        } else {
-            handlers = new Handlers(true);
-        }
-
-        if (handlers.isEmpty()) {
-            throw new IllegalArgumentException("Are the handlers empty?");
-        }
-        return handlers;
     }
 
     @Contract(pure = true)

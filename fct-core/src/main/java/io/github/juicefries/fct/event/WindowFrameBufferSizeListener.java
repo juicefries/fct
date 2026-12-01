@@ -25,7 +25,11 @@
 
 package io.github.juicefries.fct.event;
 
+import io.github.juicefries.fct.util.Listener;
+
 @FunctionalInterface
 public interface WindowFrameBufferSizeListener extends Listener {
-    void size(WindowEvent e);
+
+    void size(FrameBuffersSizeEvent e);
+
 }

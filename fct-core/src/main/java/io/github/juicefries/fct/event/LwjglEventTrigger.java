@@ -32,40 +32,38 @@
 package io.github.juicefries.fct.event;
 
 import io.github.juicefries.fct.Component;
-import io.github.juicefries.fct.Toolkit;
+import io.github.juicefries.fct.RootContainer;
 import io.github.juicefries.fct.UIManager;
-import io.github.juicefries.fct.Window;
-import io.github.juicefries.fct.callback.Event;
-import io.github.juicefries.fct.callback.event.ButtonEvent;
-import io.github.juicefries.fct.callback.event.CharEvent;
-import io.github.juicefries.fct.callback.event.CloseEvent;
-import io.github.juicefries.fct.callback.event.ContentScaleEvent;
-import io.github.juicefries.fct.callback.event.CursorEnterEvent;
-import io.github.juicefries.fct.callback.event.CursorPosEvent;
-import io.github.juicefries.fct.callback.event.DropEvent;
-import io.github.juicefries.fct.callback.event.FocusEvent;
-import io.github.juicefries.fct.callback.event.FrameBufferSizeEvent;
-import io.github.juicefries.fct.callback.event.PosEvent;
-import io.github.juicefries.fct.callback.event.RefreshEvent;
-import io.github.juicefries.fct.callback.event.ScrollEvent;
-import io.github.juicefries.fct.callback.event.SizeEvent;
-import io.github.juicefries.fct.callback.event.ToggleEvent;
-import io.github.juicefries.fct.callback.listener.ButtonListener;
-import io.github.juicefries.fct.callback.listener.CallbackListener;
-import io.github.juicefries.fct.callback.listener.CharListener;
-import io.github.juicefries.fct.callback.listener.CloseListener;
-import io.github.juicefries.fct.callback.listener.ContentScaleListener;
-import io.github.juicefries.fct.callback.listener.CursorPosListener;
-import io.github.juicefries.fct.callback.listener.DropListener;
-import io.github.juicefries.fct.callback.listener.FocusListener;
-import io.github.juicefries.fct.callback.listener.FrameBufferSizeListener;
-import io.github.juicefries.fct.callback.listener.KeyListener;
-import io.github.juicefries.fct.callback.listener.PosListener;
-import io.github.juicefries.fct.callback.listener.RefreshListener;
-import io.github.juicefries.fct.callback.listener.ScrollListener;
-import io.github.juicefries.fct.callback.listener.SizeListener;
-import io.github.juicefries.fct.callback.listener.ToggleListener;
-import io.github.juicefries.fct.callback.listener.CursorEnterListener;
+import io.github.juicefries.fct.lwjgl.callback.event.ButtonEvent;
+import io.github.juicefries.fct.lwjgl.callback.event.CharEvent;
+import io.github.juicefries.fct.lwjgl.callback.event.CloseEvent;
+import io.github.juicefries.fct.lwjgl.callback.event.ContentScaleEvent;
+import io.github.juicefries.fct.lwjgl.callback.event.CursorEnterEvent;
+import io.github.juicefries.fct.lwjgl.callback.event.CursorPosEvent;
+import io.github.juicefries.fct.lwjgl.callback.event.DropEvent;
+import io.github.juicefries.fct.lwjgl.callback.event.FocusEvent;
+import io.github.juicefries.fct.lwjgl.callback.event.FrameBufferSizeEvent;
+import io.github.juicefries.fct.lwjgl.callback.event.PosEvent;
+import io.github.juicefries.fct.lwjgl.callback.event.RefreshEvent;
+import io.github.juicefries.fct.lwjgl.callback.event.ScrollEvent;
+import io.github.juicefries.fct.lwjgl.callback.event.SizeEvent;
+import io.github.juicefries.fct.lwjgl.callback.event.ToggleEvent;
+import io.github.juicefries.fct.lwjgl.callback.listener.ButtonListener;
+import io.github.juicefries.fct.lwjgl.callback.listener.CallbackListener;
+import io.github.juicefries.fct.lwjgl.callback.listener.CharListener;
+import io.github.juicefries.fct.lwjgl.callback.listener.CloseListener;
+import io.github.juicefries.fct.lwjgl.callback.listener.ContentScaleListener;
+import io.github.juicefries.fct.lwjgl.callback.listener.CursorPosListener;
+import io.github.juicefries.fct.lwjgl.callback.listener.DropListener;
+import io.github.juicefries.fct.lwjgl.callback.listener.FocusListener;
+import io.github.juicefries.fct.lwjgl.callback.listener.FrameBufferSizeListener;
+import io.github.juicefries.fct.lwjgl.callback.listener.KeyListener;
+import io.github.juicefries.fct.lwjgl.callback.listener.PosListener;
+import io.github.juicefries.fct.lwjgl.callback.listener.RefreshListener;
+import io.github.juicefries.fct.lwjgl.callback.listener.ScrollListener;
+import io.github.juicefries.fct.lwjgl.callback.listener.SizeListener;
+import io.github.juicefries.fct.lwjgl.callback.listener.ToggleListener;
+import io.github.juicefries.fct.lwjgl.callback.listener.CursorEnterListener;
 import io.github.juicefries.fct.lwjgl.Mouse;
 
 import java.util.ArrayList;
@@ -76,6 +74,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
+import org.lwjgl.system.MemoryUtil;
 
 
 public final class LwjglEventTrigger extends EventTrigger {
@@ -90,7 +89,9 @@ public final class LwjglEventTrigger extends EventTrigger {
      */
     private String currentCursorName = UIManager.DEFAULT_CURSOR;
 
-    Window window;
+    RootContainer root;
+
+    long window;
 
     List<CallbackAdapter> list = new ArrayList<>();
 
@@ -100,8 +101,8 @@ public final class LwjglEventTrigger extends EventTrigger {
 
     @Contract("null -> fail")
     @Override
-    public void bind(Window window) {
-        if (window == null) {
+    public void bind(RootContainer root) {
+        if (root == null) {
             throw new NullPointerException("mgr is null!");
         }
         if (isInitialize()) {
@@ -111,6 +112,13 @@ public final class LwjglEventTrigger extends EventTrigger {
                 logger.error("An error occurred while unregistering the old EventTrigger.", e);
                 return;
             }
+        }
+        this.root = root;
+    }
+
+    public void bind(long window) {
+        if (window == MemoryUtil.NULL) {
+            throw new IllegalArgumentException("Invalid window!");
         }
         this.window = window;
     }
@@ -135,16 +143,17 @@ public final class LwjglEventTrigger extends EventTrigger {
         list.add(new ContentScaleAdapter());
         list.add(new FocusAdapter());
         list.add(new CursorEnterAdapter());
-        list.forEach(CallbackAdapter::add);
+        list.forEach(adapter -> adapter.mount(window));
         initialize.set(true);
     }
 
     @Override
     public void dispose() {
         if (!isInit()) return;
-        list.forEach(CallbackAdapter::remove);
+        list.forEach(adapter -> adapter.remove(window));
         list.clear();
-        window = null;
+        root = null;
+        window = MemoryUtil.NULL;
         initialize.set(false);
     }
 
@@ -153,23 +162,7 @@ public final class LwjglEventTrigger extends EventTrigger {
         return initialize.get();
     }
 
-    private abstract class CallbackAdapter implements CallbackListener {
-
-        protected abstract Class<? extends CallbackListener> type();
-
-        public <L extends CallbackListener> void add() {
-            long window = Toolkit.getWindow(LwjglEventTrigger.this.window);
-            var listeners = Event.getListeners(window);
-            //noinspection unchecked
-            listeners.add((Class<L>) type(), (L) this);
-        }
-
-        public <L extends CallbackListener> void remove() {
-            long window = Toolkit.getWindow(LwjglEventTrigger.this.window);
-            var listeners = Event.getListeners(window);
-            //noinspection unchecked
-            listeners.remove((Class<L>) type(), (L) this);
-        }
+    private abstract static class CallbackAdapter implements CallbackListener {
 
         @Override
         public String name() {
@@ -190,7 +183,7 @@ public final class LwjglEventTrigger extends EventTrigger {
             float x = (float) e.x();
             float y = (float) e.y();
 
-            var ec = window.getComponentAt(x, y);
+            var ec = root.getComponentAt(x, y);
             if (ec == null) return;
 
             //noinspection deprecation
@@ -201,11 +194,6 @@ public final class LwjglEventTrigger extends EventTrigger {
             ec.forMouseDropListener(listener -> listener.drop(MouseEvent.drop(e.getFilePaths(), localX, localY)));
         }
 
-        @Contract(pure = true)
-        @Override
-        protected Class<? extends CallbackListener> type() {
-            return DropListener.class;
-        }
     }
 
     private final class ButtonAdapter extends CallbackAdapter implements ButtonListener {
@@ -221,7 +209,7 @@ public final class LwjglEventTrigger extends EventTrigger {
             float x = (float) e.x();
             float y = (float) e.y();
 
-            var component = window.getComponentAt(x, y);
+            var component = root.getComponentAt(x, y);
             if (component == null) return;
 
             captureComponent = component;   // 按下即捕获，直到释放才清空
@@ -255,12 +243,6 @@ public final class LwjglEventTrigger extends EventTrigger {
             captureComponent = null;   // 释放后清空捕获
         }
 
-        @Override
-        @Contract(pure = true)
-        protected Class<? extends CallbackListener> type() {
-            return ButtonListener.class;
-        }
-
     }
 
     private final class CursorPosAdapter extends CallbackAdapter implements CursorPosListener {
@@ -284,7 +266,7 @@ public final class LwjglEventTrigger extends EventTrigger {
                 return;
             }
 
-            var target = window.getComponentAt(x, y);
+            var target = root.getComponentAt(x, y);
 
             if (target != hoverComponent) {
                 if (hoverComponent != null) {
@@ -303,10 +285,6 @@ public final class LwjglEventTrigger extends EventTrigger {
             dispatchMousePos(target, x, y);
         }
 
-        @Override
-        protected Class<? extends CallbackListener> type() {
-            return CursorPosListener.class;
-        }
     }
 
     private final class ScrollAdapter extends CallbackAdapter implements ScrollListener {
@@ -321,7 +299,7 @@ public final class LwjglEventTrigger extends EventTrigger {
             float x = (float) e.x();
             float y = (float) e.y();
 
-            var ec = window.getComponentAt(x, y);
+            var ec = root.getComponentAt(x, y);
             if (ec == null) return;
 
             //noinspection deprecation
@@ -333,11 +311,6 @@ public final class LwjglEventTrigger extends EventTrigger {
             ec.forMouseWheelListener(listener -> listener.scroll(event.copy()));
         }
 
-        @Override
-        @Contract(pure = true)
-        protected Class<? extends CallbackListener> type() {
-            return ScrollListener.class;
-        }
     }
 
     private final class KeyAdapter extends CallbackAdapter implements KeyListener {
@@ -347,33 +320,28 @@ public final class LwjglEventTrigger extends EventTrigger {
         }
 
         @Override
-        public void press(io.github.juicefries.fct.callback.event.KeyEvent e) {
-            var focus = window.getComponentContext().getFocusComponent();
+        public void press(io.github.juicefries.fct.lwjgl.callback.event.KeyEvent e) {
+            var focus = root.getAppContext().getFocusComponent();
             if (focus == null) return;
             var event = KeyEvent.press(e.key(), e.mods());
             focus.forKeyInputListener(listener -> listener.press(event.copy()));
         }
 
         @Override
-        public void repeat(io.github.juicefries.fct.callback.event.KeyEvent e) {
-            var focus = window.getComponentContext().getFocusComponent();
+        public void repeat(io.github.juicefries.fct.lwjgl.callback.event.KeyEvent e) {
+            var focus = root.getAppContext().getFocusComponent();
             if (focus == null) return;
             var event = KeyEvent.repeat(e.key(), e.mods());
             focus.forKeyInputListener(listener -> listener.repeat(event.copy()));
         }
 
         @Override
-        public void release(io.github.juicefries.fct.callback.event.KeyEvent e) {
-            var focus = window.getComponentContext().getFocusComponent();
+        public void release(io.github.juicefries.fct.lwjgl.callback.event.KeyEvent e) {
+            var focus = root.getAppContext().getFocusComponent();
             if (focus == null) return;
             focus.forKeyInputListener(listener -> listener.release(KeyEvent.release(e.key(), e.mods())));
         }
 
-        @Contract(pure = true)
-        @Override
-        protected Class<? extends CallbackListener> type() {
-            return KeyListener.class;
-        }
     }
 
     private final class CharAdapter extends CallbackAdapter implements CharListener {
@@ -384,17 +352,12 @@ public final class LwjglEventTrigger extends EventTrigger {
 
         @Override
         public void input(CharEvent e) {
-            var focus = window.getComponentContext().getFocusComponent();
+            var focus = root.getAppContext().getFocusComponent();
             if (focus == null) return;
             var event = KeyEvent.charInput(e.code());
             focus.forKeyCharInputListener(listener -> listener.input(event.copy()));
         }
 
-        @Override
-        @Contract(pure = true)
-        protected Class<? extends CallbackListener> type() {
-            return CharListener.class;
-        }
     }
 
     private final class CloseAdapter extends CallbackAdapter implements CloseListener {
@@ -405,14 +368,9 @@ public final class LwjglEventTrigger extends EventTrigger {
 
         @Override
         public void close(CloseEvent e) {
-            window.forWindowLifeListener(listener -> listener.close(WindowEvent.close()));
+            root.forWindowLifeListener(listener -> listener.close(WindowEvent.close()));
         }
 
-        @Override
-        @Contract(pure = true)
-        protected Class<? extends CallbackListener> type() {
-            return CloseListener.class;
-        }
     }
 
     private final class SizeAdapter extends CallbackAdapter implements SizeListener {
@@ -423,14 +381,16 @@ public final class LwjglEventTrigger extends EventTrigger {
 
         @Override
         public void size(SizeEvent e) {
-            window.forWindowSizeListener(listener -> listener.size(WindowEvent.size(e.width(), e.height())));
+            root.forWindowSizeListener(listener -> {
+                if (listener == null) return;
+                var source = LwjglEventTrigger.class;
+                var width = e.width();
+                var height = e.height();
+                var event = WindowSizeEvent.event(source,width,height);
+                listener.size(event);
+            });
         }
 
-        @Override
-        @Contract(pure = true)
-        protected Class<? extends CallbackListener> type() {
-            return SizeListener.class;
-        }
     }
 
     private final class FrameBufferSizeAdapter extends CallbackAdapter implements FrameBufferSizeListener {
@@ -441,14 +401,16 @@ public final class LwjglEventTrigger extends EventTrigger {
 
         @Override
         public void size(FrameBufferSizeEvent e) {
-            window.forWindowFrameBufferSizeListener(listener -> listener.size(WindowEvent.frameBufferSize(e.width(), e.height())));
+            root.forWindowFrameBufferSizeListener(listener -> {
+                if (listener == null) return;
+                var source = LwjglEventTrigger.class;
+                var width = e.width();
+                var height = e.height();
+                var event = FrameBuffersSizeEvent.event(source,width,height);
+                listener.size(event);
+            });
         }
 
-        @Override
-        @Contract(pure = true)
-        protected Class<? extends CallbackListener> type() {
-            return FrameBufferSizeListener.class;
-        }
     }
 
     private final class PosAdapter extends CallbackAdapter implements PosListener {
@@ -459,14 +421,9 @@ public final class LwjglEventTrigger extends EventTrigger {
 
         @Override
         public void pos(PosEvent e) {
-            window.forWindowMoveListener(listener -> listener.move(WindowEvent.move(e.x(), e.y())));
+            root.forWindowMoveListener(listener -> listener.move(WindowEvent.move(e.x(), e.y())));
         }
 
-        @Override
-        @Contract(pure = true)
-        protected Class<? extends CallbackListener> type() {
-            return PosListener.class;
-        }
     }
 
     private final class RefreshAdapter extends CallbackAdapter implements RefreshListener {
@@ -477,14 +434,9 @@ public final class LwjglEventTrigger extends EventTrigger {
 
         @Override
         public void refresh(RefreshEvent e) {
-            window.forWindowRefreshListener(listener -> listener.refresh(WindowEvent.refresh()));
+            root.forWindowRefreshListener(listener -> listener.refresh(WindowEvent.refresh()));
         }
 
-        @Override
-        @Contract(pure = true)
-        protected Class<? extends CallbackListener> type() {
-            return RefreshListener.class;
-        }
     }
 
     private final class ToggleAdapter extends CallbackAdapter implements ToggleListener {
@@ -495,24 +447,19 @@ public final class LwjglEventTrigger extends EventTrigger {
 
         @Override
         public void maximized(ToggleEvent e) {
-            window.forWindowMaximizedListener(listener -> listener.maximized(WindowEvent.maximize()));
+            root.forWindowMaximizedListener(listener -> listener.maximized(WindowEvent.maximize()));
         }
 
         @Override
         public void minimized(ToggleEvent e) {
-            window.forWindowMinimizedListener(listener -> listener.minimized(WindowEvent.minimized()));
+            root.forWindowMinimizedListener(listener -> listener.minimized(WindowEvent.minimized()));
         }
 
         @Override
         public void restored(ToggleEvent e) {
-            window.forWindowRestoredListener(listener -> listener.restored(WindowEvent.restored()));
+            root.forWindowRestoredListener(listener -> listener.restored(WindowEvent.restored()));
         }
 
-        @Override
-        @Contract(pure = true)
-        protected Class<? extends CallbackListener> type() {
-            return ToggleListener.class;
-        }
     }
 
     private final class ContentScaleAdapter extends CallbackAdapter implements ContentScaleListener {
@@ -523,13 +470,7 @@ public final class LwjglEventTrigger extends EventTrigger {
 
         @Override
         public void scale(ContentScaleEvent e) {
-            window.forWindowContentScaleListener(listener -> listener.contentScale(WindowEvent.contentScale(e.xScale(), e.yScale())));
-        }
-
-        @Override
-        @Contract(pure = true)
-        protected Class<? extends CallbackListener> type() {
-            return ContentScaleListener.class;
+            root.forWindowContentScaleListener(listener -> listener.contentScale(WindowEvent.contentScale(e.xScale(), e.yScale())));
         }
 
     }
@@ -542,13 +483,7 @@ public final class LwjglEventTrigger extends EventTrigger {
 
         @Override
         public void focused(FocusEvent e) {
-            window.forWindowFocusListener(listener -> listener.focused(WindowEvent.focused(e.focused())));
-        }
-
-        @Override
-        @Contract(pure = true)
-        protected Class<? extends CallbackListener> type() {
-            return FocusListener.class;
+            root.forWindowFocusListener(listener -> listener.focused(WindowEvent.focused(e.focused())));
         }
 
     }
@@ -561,12 +496,12 @@ public final class LwjglEventTrigger extends EventTrigger {
 
         @Override
         public void enter(CursorEnterEvent e) {
-            window.forCursorEnterListener(listener -> listener.event(WindowEvent.enter(true)));
+            root.forCursorEnterListener(listener -> listener.event(WindowEvent.enter(true)));
         }
 
         @Override
         public void leave(CursorEnterEvent e) {
-            window.forCursorEnterListener(listener -> listener.event(WindowEvent.enter(false)));
+            root.forCursorEnterListener(listener -> listener.event(WindowEvent.enter(false)));
 
             var component = hoverComponent;
 
@@ -587,11 +522,6 @@ public final class LwjglEventTrigger extends EventTrigger {
             applyCursor(null);
         }
 
-        @Override
-        @Contract(pure = true)
-        protected Class<? extends CallbackListener> type() {
-            return CursorEnterListener.class;
-        }
     }
 
     // ========================= UTIL =========================
@@ -647,7 +577,7 @@ public final class LwjglEventTrigger extends EventTrigger {
      * @since 1.0.1
      */
     void applyCursor(Component component) {
-        if (window == null) return;
+        if (root == null) return;
 
         String name = component == null ? UIManager.DEFAULT_CURSOR : component.getCursorName();
         if (name == null) {

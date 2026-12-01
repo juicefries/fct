@@ -25,6 +25,8 @@
 
 package io.github.juicefries.fct.event;
 
+import io.github.juicefries.fct.util.Listener;
+
 /**
  * 键盘焦点监听器
  *

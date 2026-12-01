@@ -72,17 +72,6 @@ public class KeyboardFocusEvent implements EventData {
     }
 
     @Override
-    public void copy(Copyable template) throws CopyFailedException {
-        if (template == null) {
-            throw new CopyFailedException("event is null!");
-        }
-        if (!(template instanceof KeyboardFocusEvent e)) {
-            throw new CopyFailedException("Incorrect template object!");
-        }
-        e.type = type;
-    }
-
-    @Override
     public KeyboardFocusEvent clone() {
         try {
             var e = (KeyboardFocusEvent) super.clone();

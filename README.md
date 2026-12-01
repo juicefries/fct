@@ -6,6 +6,16 @@ A GUI demo referenced from Swing.
 
 Specific libraries can be searched in the central repository.
 
+Starting from version 1.2.1, the platform module has been removed and deprecated.
+
+From `1.2.1`, I basically won't be maintaining much content anymore. 
+
+Moreover, I'm really too lazy to maintain this thing. 
+
+I need to get ready to work on my other repository `JBGE.
+
+Warehouse address:<https://github.com/juicefries/jbge>
+
 # Unsubmitted version:
 
 `fct-core` : `1.0.4` & `1.0.4.*`
@@ -14,14 +24,11 @@ Specific libraries can be searched in the central repository.
 
 # Module
 
-`fct`-`1.0.7.2`
+`fct`-`1.0.8`
 
-`fct-util`-`1.0.6`
+`fct-util`-`1.0.7`
 
-`fct-lwjgl`-`1.0.5`
-
-`fct-platform`-`1.0.3`
-
+`fct-lwjgl`-`1.0.6`
 
 ```xml
 <dependency>
@@ -45,4 +52,4 @@ dependencies {
 }
 ```
 
-data - 2026/11/12-23:56
+data - 2026/12/1

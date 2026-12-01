@@ -38,15 +38,6 @@ import org.jetbrains.annotations.NotNull;
 
 public class Location implements Copyable {
 
-    @Deprecated(since = "0.0.4",forRemoval = true)
-    public final static Location ZERO = zero();
-
-    @Deprecated(since = "0.0.4",forRemoval = true)
-    public final static Location MAX = max();
-
-    @Deprecated(since = "0.0.4",forRemoval = true)
-    public final static Location MIN = min();
-
     public float x;
     public float y;
 

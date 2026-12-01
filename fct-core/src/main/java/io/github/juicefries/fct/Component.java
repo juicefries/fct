@@ -34,6 +34,7 @@ package io.github.juicefries.fct;
 
 import io.github.juicefries.fct.event.*;
 import io.github.juicefries.fct.sign.ApiSign;
+import io.github.juicefries.fct.event.ActionListener;
 
 /**
  * <h2>Component</h2>
@@ -130,10 +131,10 @@ public abstract class Component implements
     volatile String cursorName = UIManager.DEFAULT_CURSOR;
 
     /**
-     * 组件上下文
-     * @since 1.0.3
+     * The component of app context
+     * @since 1.0.8
      */
-    volatile ComponentContext componentContext;
+    volatile AppContext appContext;
 
     /**
      * 事件监听器列表
@@ -150,7 +151,7 @@ public abstract class Component implements
     @Override
     public void gainFocus() {
         if (!isFocusable()) return;
-        var context = getComponentContext();
+        var context = getAppContext();
         if (context != null) {
             context.gainFocus(this);
         }
@@ -159,7 +160,7 @@ public abstract class Component implements
 
     @Override
     public void loseFocus() {
-        var context = getComponentContext();
+        var context = getAppContext();
         if (context != null) {
             context.loseFocus(this);
         }
@@ -189,10 +190,11 @@ public abstract class Component implements
         return x >= 0 && x < width && y >= 0 && y < height;
     }
 
+    @Deprecated(since = "1.0.8")
     public final void notice() {
-        var context = getComponentContext();
+        var context = getAppContext();
         if (context != null) {
-            context.notice(ComponentContext.STATUS_UPDATE);
+            context.notice(AppContext.STATUS_UPDATE);
         }
     }
 
@@ -342,7 +344,7 @@ public abstract class Component implements
 
     @Deprecated(since = "1.0.4.2")
     public Location getAbsoluteLocation() {
-        if (this instanceof Window) {
+        if (this instanceof RootContainer) {
             return getLocation();
         }
 
@@ -351,7 +353,7 @@ public abstract class Component implements
         Container parent = getParent();
 
         while (parent != null) {
-            if (parent instanceof Window) {
+            if (parent instanceof RootContainer) {
                 break;
             }
             absX += parent.getX();
@@ -440,11 +442,21 @@ public abstract class Component implements
         return cursorName;
     }
 
-    @ApiSign.Dangerous(since = "1.0.4.2")
-    public ComponentContext getComponentContext() {
-        return componentContext;
+    /**
+     * Get the component of app context
+     * @return the component app context
+     * @since 1.0.8
+     * @see AppContext
+     */
+    @ApiSign.Dangerous(since = "1.0.8")
+    public AppContext getAppContext() {
+        return appContext;
     }
 
+    /**
+     * Get the list of listeners of the current component.
+     * @return The component event listener list
+     */
     @Override
     public EventListenerList getListenerList() {
         return listenerList;
@@ -454,9 +466,9 @@ public abstract class Component implements
      * 检查组件是否拥有焦点
      *
      * <p>
-     *     通过{@link #getComponentContext()}获取组件的焦点状态，
+     *     通过{@link #getAppContext}}获取组件的焦点状态，
      *     <br>
-     *     若当前的{@link ComponentContext}为{@code null}或没有焦点则返回{@code false}。
+     *     若当前的{@link AppContext}为{@code null}或没有焦点则返回{@code false}。
      * </p>
      *
      * @return 焦点状态
@@ -464,7 +476,7 @@ public abstract class Component implements
      */
     @Override
     public boolean isFocus() {
-        var context = getComponentContext();
+        var context = getAppContext();
         if (context != null) {
             return context.isFocused(this);
         }

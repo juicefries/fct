@@ -25,6 +25,8 @@
 
 package io.github.juicefries.fct.event;
 
+import io.github.juicefries.fct.util.Listener;
+
 @FunctionalInterface
 public interface ActionListener extends Listener {
     void action(EventData e);

@@ -31,21 +31,7 @@
 
 package io.github.juicefries.fct.util;
 
-import io.github.juicefries.fct.sign.ApiSign;
-import org.jetbrains.annotations.NotNull;
-import org.joml.Matrix4f;
-import org.joml.Vector2d;
-import org.joml.Vector2i;
-
 public class Math {
-
-    public static char[] toBytesChar(byte[] bytes) {
-        char[] chars = new char[bytes.length];
-        for (int i = 0; i < bytes.length; i++) {
-            chars[i] = (char) bytes[i];
-        }
-        return chars;
-    }
 
     /**
      * 判断 val 是否能严格匹配为 unit 的整数倍,至少一个单位
@@ -55,23 +41,6 @@ public class Math {
      */
     public static boolean match(int unit, int val) {
         return val > 0 && val % unit == 0;
-    }
-
-    public static @NotNull Matrix4f ortho(float left, float right, float bottom, float top, float zNear, float zFar) {
-        return new Matrix4f().ortho(left, right, bottom, top, zNear, zFar);
-    }
-
-    @ApiSign.NotRecommended(since = "0.0.4")
-    public static @NotNull Matrix4f create(float width, int height) {
-        return ortho(0, width, height, 0, -1, 1);
-    }
-
-    @ApiSign.NotRecommended(since = "0.0.4")
-    public static @NotNull Matrix4f create(Vector2i size) {
-        if (size == null) {
-            throw new NullPointerException("size is null!");
-        }
-        return create(size.x,size.y);
     }
 
 }

@@ -25,7 +25,7 @@ import org.jetbrains.annotations.NotNull;
 @Deprecated(since = "1.0.2",forRemoval = true)
 public class FTimer implements Runnable {
 
-    private final transient Lock lock = Lock.create();
+    private final transient Lock lock = Lock.build("FctOfTimer");
     private final EventListenerList listenerList = new EventListenerList();
     private final NanoTimer timer = new NanoTimer();
     private final float initialDelay;

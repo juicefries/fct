@@ -28,7 +28,6 @@ package io.github.juicefries.fct.event;
 import io.github.juicefries.fct.Toolkit;
 import io.github.juicefries.fct.sign.ApiSign;
 import io.github.juicefries.fct.sign.Copyable;
-import io.github.juicefries.fct.sign.Readonly;
 import io.github.juicefries.fct.util.Lock;
 import io.github.juicefries.fct.util.Util;
 import java.util.HashMap;
@@ -47,13 +46,14 @@ import org.jetbrains.annotations.NotNull;
  * @author juicefries
  * @since 0.0.1
  */
-public interface EventData extends Event, Copyable, Cloneable, Readonly {
+@ApiSign.ReadOnly
+public interface EventData extends Copyable, Cloneable {
 
     @ApiStatus.Internal
     @ApiSign.InternalApi(since = "1.0.1")
-    final class _event_data_util implements Event {
+    final class _event_data_util {
 
-        final static Lock lock = Lock.create();
+        final static Lock lock = Lock.build("EventData");
 
         static Map<String, Long> _event_ids = new ConcurrentHashMap<>();
         static Map<Long,String > _event_id_mapping = new ConcurrentHashMap<>();

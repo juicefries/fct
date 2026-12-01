@@ -31,14 +31,14 @@
 
 package io.github.juicefries.fct.event;
 
-import io.github.juicefries.fct.Window;
+import io.github.juicefries.fct.RootContainer;
 import io.github.juicefries.fct.sign.Initializable;
 
 public abstract class EventTrigger implements Initializable {
 
     public final static EventTrigger NULL = null;
 
-    public abstract void bind(Window window);
+    public abstract void bind(RootContainer root);
 
     @Override
     public abstract void initialize();

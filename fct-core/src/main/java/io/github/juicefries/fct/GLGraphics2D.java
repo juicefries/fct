@@ -61,9 +61,9 @@ import org.lwjgl.opengl.GL33;
  * <h>GLGraphics2D</h>
  *
  * <p>
- * 默认基本没有矩阵，{@link Window}类默认初始化的默认矩阵为左上角原点，即x向右y向下。
- * <br>
- * <blockquote><pre>
+ *     默认基本没有矩阵,
+ *     <br>
+ *     <blockquote><pre>
  *         GLGraphics g = new GLGraphics2D();
  *         g.initialize();
  *         Attribute attribute = new Attribute();
@@ -74,10 +74,9 @@ import org.lwjgl.opengl.GL33;
  *
  *         g.setColor(Color.RED);
  *         g.fillRect(0.0f,0.0f,50.0f,50.0f);
- * </pre></blockquote><p>
- * 要注意的一点是，{@link GLGraphics2D}类的所有方法应当在绑定了对应上下文的线程调用，
- * <br>
- * 在{@link Window}类中可以通过重写{@link Window#paint(Graphics)}方法绘制。
+ *     </pre></blockquote><p>
+ *     <br>
+ *     要注意的一点是，{@link GLGraphics2D}类的所有方法应当在绑定了对应上下文的线程调用，
  * </p>
  *
  * @author juicefries

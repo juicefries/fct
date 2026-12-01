@@ -31,9 +31,13 @@
 
 package io.github.juicefries.fct.lwjgl;
 
+import io.github.juicefries.fct.sign.ApiSign;
+import io.github.juicefries.fct.util.Array;
 import org.joml.Vector2i;
+import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL33;
 
+@ApiSign.InternalApi
 public class GLUtil {
 
     public static void viewport(int width,int height) {
@@ -45,6 +49,27 @@ public class GLUtil {
             throw new NullPointerException("size is null!");
         }
         viewport(size.x,size.y);
+    }
+
+    public static void setClearColor(float[] color) {
+        if (color == null) {
+            throw new NullPointerException("color is null!");
+        }
+        Array.requireArrayLengthEqualTo(color,4);
+        float red = Math.clamp(color[0],0.0f,1.0f);
+        float green = Math.clamp(color[1],0.0f,1.0f);
+        float blue = Math.clamp(color[2],0.0f,1.0f);
+        float alpha = Math.clamp(color[3],0.0f,1.0f);
+        GL11.glClearColor(red,green,blue,alpha);
+    }
+
+    public static void clear(int mask,float[] color) {
+        setClearColor(color);
+        GL11.glClear(mask);
+    }
+
+    public static void clear(int mask) {
+        GL11.glClear(mask);
     }
 
 }

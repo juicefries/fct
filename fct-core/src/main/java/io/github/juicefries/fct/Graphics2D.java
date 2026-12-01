@@ -34,16 +34,18 @@ package io.github.juicefries.fct;
 import io.github.juicefries.fct.util.Array;
 import io.github.juicefries.fct.util.Lock;
 import io.github.juicefries.fct.util.Math;
-import io.github.juicefries.fct.util.TraverseList;
 import org.jetbrains.annotations.ApiStatus;
 import org.joml.Matrix4f;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public abstract class Graphics2D extends Graphics {
 
-    final Lock lock = Lock.create();
+    final Lock lock = Lock.build("Graphics2D");
 
     private Attribute attribute;
-    private final TraverseList<Attribute> attributes = new TraverseList<>(Attribute.class);
+    private final List<Attribute> attributes = new ArrayList<>();
 
     protected Graphics2D() {
 

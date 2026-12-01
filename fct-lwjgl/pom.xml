@@ -6,7 +6,7 @@
 
     <groupId>io.github.juicefries</groupId>
     <artifactId>fct-lwjgl</artifactId>
-    <version>1.0.5</version>
+    <version>1.0.6</version>
     <packaging>jar</packaging>
 
     <name>Fan Concept Toolkit - LWJGL</name>
@@ -157,12 +157,6 @@
     </build>
 
     <dependencies>
-        <dependency>
-            <groupId>io.github.juicefries</groupId>
-            <artifactId>fct-util</artifactId>
-            <version>1.0.5</version>
-            <scope>provided</scope>
-        </dependency>
         <!-- lwjgl绑定库 -->
         <dependency>
             <groupId>org.lwjgl</groupId>
@@ -216,6 +210,12 @@
             <version>${lwjgl.version}</version>
             <classifier>${lwjgl.natives}</classifier>
             <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.github.juicefries</groupId>
+            <artifactId>fct-util</artifactId>
+            <version>1.0.7</version>
+            <scope>provided</scope>
         </dependency>
     </dependencies>
 

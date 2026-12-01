@@ -28,6 +28,7 @@ package io.github.juicefries.fct.event;
 import io.github.juicefries.fct.Component;
 import io.github.juicefries.fct.sign.ApiSign;
 import io.github.juicefries.fct.util.Array;
+import io.github.juicefries.fct.util.Listener;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.function.Consumer;
@@ -57,7 +58,7 @@ import java.util.function.Consumer;
  * @see WindowEventComponent
  * @see KeyEventComponent
  */
-public interface EventComponent extends Event {
+public interface EventComponent {
 
     /**
      * 获取监听器列表

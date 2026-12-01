@@ -35,22 +35,6 @@ import io.github.juicefries.fct.event.ActionListener;
 import io.github.juicefries.fct.event.EventData;
 import io.github.juicefries.fct.event.EventListenerList;
 
-/**
- * FCT 定时器
- * <p>
- *     行为参照{@link FTimer}，但不自己开线程，
- *     <br>
- *     而是把计时逻辑作为常驻任务交给{@link Sys}的辅助事件线程，
- *     <br>
- *     因此回调执行在AET线程上，而不是调用{@link #start()}的线程，
- *     <br>
- *     回调中若需操作界面，请通过{@link Window#invoke(Runnable)}回到窗口线程。
- * </p>
- * @since 1.0.2
- * @author ds(AI)
- * @see FTimer
- * @see Sys
- */
 public class Timer {
 
     /** 每秒的纳秒数 */

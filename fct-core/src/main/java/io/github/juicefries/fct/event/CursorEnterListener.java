@@ -25,6 +25,8 @@
 
 package io.github.juicefries.fct.event;
 
+import io.github.juicefries.fct.util.Listener;
+
 public interface CursorEnterListener extends Listener {
     void event(WindowEvent e);
 }

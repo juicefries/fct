@@ -52,18 +52,10 @@ import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWImage;
 import org.lwjgl.system.MemoryUtil;
 
+import static org.lwjgl.system.MemoryUtil.NULL;
+
 /**
  * <h2>UI 管理器 </h2>
- *
- * <p>
- *     管理 FCT 的界面资源，目前负责光标的创建、获取与销毁，
- *     <br>
- *     内置十种{@link GLFW}标准光标形状，并为每种提供别名，
- *     <br>
- *     同时允许运行期注册自定义光标图像。
- *     <br>
- *     文档让AI写的。
- * </p>
  *
  * @since 1.0.1
  * @version 1.0
@@ -72,6 +64,7 @@ import org.lwjgl.system.MemoryUtil;
  * @see SystemListener
  * @see GLFW#glfwCreateStandardCursor(int)
  */
+@Deprecated(since = "1.0.8")
 public class UIManager implements Manager {
 
     /**
@@ -143,13 +136,13 @@ public class UIManager implements Manager {
      * 锁
      * @since 1.0.1
      */
-    private final static Lock LOCK = Lock.create();
+    private final static Lock LOCK = Lock.build("UIManager");
 
     /**
      * 光标调用锁
      * @since 1.0.1
      */
-    private final static Lock CURSOR_LOCK = Lock.create();
+    private final static Lock CURSOR_LOCK = Lock.build("CURSOR_LOCK");
 
     /**
      * 系统监听器
@@ -248,42 +241,28 @@ public class UIManager implements Manager {
         }
     }
 
-    /**
-     * 设置窗口光标
-     * @param window 窗口
-     * @param cursor 光标
-     * @since 1.0.1
-     */
+    @Deprecated
     @ApiStatus.Experimental
-    @Contract("null, _ -> fail")
-    public static void setWindowCursor(Window window, long cursor) {
-        if (window == null) {
-            throw new NullPointerException("window is null!");
+    public static void setWindowCursor(long window, long cursor) {
+        if (window == NULL) {
+            throw new IllegalArgumentException("Invalid window!");
         }
-        long _window = Toolkit.getWindow(window);
-        GLFW.glfwSetCursor(_window,cursor);
+        GLFW.glfwSetCursor(window,cursor);
     }
 
-    /**
-     * 设置窗口光标
-     * @param window 窗口
-     * @param name 光标名称
-     * @since 1.0.1
-     */
     @ApiStatus.Experimental
-    @Contract("null, _ -> fail")
-    public static void setWindowCursor(Window window, String name) {
-        if (window == null) {
-            throw new NullPointerException("window is null!");
+    public static void setWindowCursor(long window, String name) {
+        if (window == NULL) {
+            throw new IllegalArgumentException("Invalid window!");
         }
         setWindowCursor(window,getCursor(name));
     }
 
-    @Contract("null -> fail")
+    @Deprecated
     @ApiStatus.Experimental
-    public static void resetCursor(Window window) {
-        if (window == null) {
-            throw new NullPointerException("window is null!");
+    public static void resetCursor(long window) {
+        if (window == NULL) {
+            throw new IllegalArgumentException("Invalid window!");
         }
         setWindowCursor(window,MemoryUtil.NULL);
     }
@@ -498,6 +477,14 @@ public class UIManager implements Manager {
     }
 
     @Contract("null -> fail")
+    public static void setContainerBehavior(Class<? extends ContainerBehavior> behavior) {
+        if (behavior == null) {
+            throw new NullPointerException("behavior is null!");
+        }
+        DEFAULT_UI.put("fct.container.behavior",behavior);
+    }
+
+    @Contract("null -> fail")
     public static Color getColor(String key) {
         if (key == null) {
             throw new NullPointerException("key is null!");
@@ -585,6 +572,10 @@ public class UIManager implements Manager {
         return DEFAULT_UI.get(key,new Vector2i(0));
     }
 
+    public static Class<? extends ContainerBehavior> getContainerBehavior() {
+        return DEFAULT_UI.get("fct.container.behavior",ContainerBehavior.class);
+    }
+
     // ========================= UTIL =========================
 
     /**
@@ -647,6 +638,7 @@ public class UIManager implements Manager {
         // 全局字体与不透明度
         defaultUi.put("fct.font.size", 16.0f);
         defaultUi.put("fct.component.opaque", true);
+        defaultUi.put("fct.container.behavior",ContainerBehavior.class);
     }
 
     /**

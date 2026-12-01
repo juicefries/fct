@@ -25,6 +25,8 @@
 
 package io.github.juicefries.fct.event;
 
+import io.github.juicefries.fct.util.Listener;
+
 /**
  * 鼠标按钮监听器
  * <p>

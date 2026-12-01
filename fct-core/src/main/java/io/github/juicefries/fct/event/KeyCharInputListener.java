@@ -25,6 +25,8 @@
 
 package io.github.juicefries.fct.event;
 
+import io.github.juicefries.fct.util.Listener;
+
 public interface KeyCharInputListener extends Listener {
     void input(KeyEvent e);
 }

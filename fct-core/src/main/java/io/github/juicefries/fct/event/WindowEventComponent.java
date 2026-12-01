@@ -25,21 +25,20 @@
 
 package io.github.juicefries.fct.event;
 
-import io.github.juicefries.fct.Window;
-
 import java.util.function.Consumer;
+import io.github.juicefries.fct.RootContainer;
 
 /**
  * 窗口事件组件
  * <p>
  *     提供窗口相关事件的注册、移除与获取，
  *     <br>
- *     仅有{@link Window}需要实现。
+ *     仅有{@link RootContainer}需要实现。
  * </p>
  * @since 0.0.5
  * @author juicefries
  * @see EventComponent
- * @see Window
+ * @see RootContainer
  */
 public interface WindowEventComponent extends EventComponent {
 

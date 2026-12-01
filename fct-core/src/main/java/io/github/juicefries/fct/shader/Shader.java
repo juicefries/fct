@@ -35,7 +35,9 @@ import io.github.juicefries.fct.GLGraphics2D;
 import io.github.juicefries.fct.sign.Initializable;
 import io.github.juicefries.fct.util.Array;
 import io.github.juicefries.fct.util.Lock;
-import io.github.juicefries.fct.util.TraverseList;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.opengl.GL33;
@@ -44,7 +46,7 @@ import org.lwjgl.opengl.GL33;
  * <h>Shader</h>
  *
  * <p>
- *     一个工具类，用于配合{@link GLGraphics2D#shaders},
+ *     一个工具类，用于配合{@link GLGraphics2D},
  *     <br>
  *     用来方便我统一管理多个着色器。
  * </p>
@@ -58,14 +60,14 @@ import org.lwjgl.opengl.GL33;
 @Deprecated(since = "1.0.7")
 public class Shader implements Initializable {
 
-    final Lock lock = Lock.create();
+    final Lock lock = Lock.build("Shader");
     AtomicBoolean initialize = new AtomicBoolean(false);
     volatile int program;
     int vao;
     int vbo;
 
 
-    TraverseList<String[]> shaders = new TraverseList<>(String[].class);
+    List<String[]> shaders = new ArrayList<>();
 
     public Shader() {
 

@@ -32,6 +32,10 @@
 package io.github.juicefries.fct;
 
 import io.github.juicefries.fct.util.Lock;
+import io.github.juicefries.fct.util.Util;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Contract;
 
 import java.util.ArrayList;
@@ -59,6 +63,7 @@ import java.util.List;
  */
 public abstract class Container extends Component {
 
+    private static final Logger log = LogManager.getLogger(Container.class);
     /**
      * 子组件列表的更新锁
      * <p>
@@ -68,7 +73,7 @@ public abstract class Container extends Component {
      * </p>
      * @since 1.0.3
      */
-    final Lock cul = Lock.create("FCT.ComponentsUpdateLock");
+    final Lock cul = Lock.build("FCT.ComponentsUpdateLock");
 
     /**
      * 布局有效标记
@@ -92,6 +97,21 @@ public abstract class Container extends Component {
      * @since 0.0.1
      */
     volatile Layout layout;
+
+    ContainerBehavior behavior;
+
+    {
+        try {
+            var aClass = UIManager.getContainerBehavior();
+            behavior = Util.newInstance(aClass);
+            behavior.bind(this);
+        } catch (Exception e) {
+            log.error("An error occurred while constructing the container.",e);
+            behavior = new ContainerBehavior();
+            behavior.bind(this);
+        }
+    }
+
 
     protected Container() {
 
@@ -126,6 +146,18 @@ public abstract class Container extends Component {
     }
 
     // ========================= SET =========================
+
+    @ApiStatus.Experimental
+    public void setBehavior(ContainerBehavior behavior) {
+        if (behavior == null) {
+            throw new NullPointerException("behavior is null!");
+        }
+        if (this.behavior != null) {
+            behavior.free();
+        }
+        behavior.bind(this);
+        this.behavior = behavior;
+    }
 
     /**
      * 设置布局
@@ -260,26 +292,10 @@ public abstract class Container extends Component {
      * @since 0.0.4
      */
     public Component getComponentAt(float x, float y) {
-        if (!contains(x, y)) {
-            return null;
+        if (behavior != null) {
+            return behavior.getComponentAt(x, y);
         }
-
-        Component[] arr = getComponents();
-        for (int i = arr.length - 1; i >= 0; i--) {   // 从后往前 = 最上层优先
-            Component comp = arr[i];
-            if (comp == null || !comp.isVisible()) continue;
-
-            float lx = x - comp.getX();
-            float ly = y - comp.getY();
-
-            if (comp instanceof Container container) {
-                Component deeper = container.getComponentAt(lx, ly);
-                if (deeper != null) return deeper;
-            } else {
-                if (comp.contains(lx, ly)) return comp;
-            }
-        }
-        return this;
+        return null;
     }
 
     /**
@@ -324,14 +340,12 @@ public abstract class Container extends Component {
             checkContainer(container);
         }
 
-        // 先从旧容器摘除：这一步会拿对方容器的锁，
-        // 必须在拿本容器的锁之前做完，否则两把锁可能互等
         var oldParent = comp.getParent();
         if (oldParent != null) {
             oldParent.remove(comp);
         }
 
-        var context = getComponentContext();
+        var context = getAppContext();
 
         synchronized (cul) {
             if (index <= -1) {
@@ -341,7 +355,7 @@ public abstract class Container extends Component {
             }
         }
 
-        comp.componentContext = context;
+        comp.appContext = context;
         comp.parent = this;
 
         if (comp.isFocusable() && context != null) {
@@ -418,12 +432,12 @@ public abstract class Container extends Component {
 
         comp.parent = null;
 
-        var context = comp.getComponentContext();
+        var context = comp.getAppContext();
         if (context != null && context.isFocused(comp)) {
             comp.loseFocus();
         }
 
-        comp.componentContext = null;
+        comp.appContext = null;
 
         notice();
     }
@@ -481,9 +495,8 @@ public abstract class Container extends Component {
      * @since 0.0.1
      */
     public void paintBackground(Graphics g) {
-        if (isOpaque()) {
-            g.setColor(getBackground());
-            g.fillRect(0, 0, getWidth(), getHeight());
+        if (behavior != null) {
+            behavior.paintBackground(g);
         }
     }
 
@@ -493,7 +506,9 @@ public abstract class Container extends Component {
      * @since 0.0.1
      */
     public void paintForeground(Graphics g) {
-
+        if (behavior != null) {
+            behavior.paintForeground(g);
+        }
     }
 
     /**
@@ -505,25 +520,8 @@ public abstract class Container extends Component {
      * @since 0.0.1
      */
     public void paintComponents(Graphics g) {
-        if (g == null) return;
-
-        for (Component comp : getComponents()) {
-            if (comp == null) continue;
-            if (!comp.isVisible()) continue;
-            g.save();
-            //noinspection deprecation
-            var location = comp.getAbsoluteLocation();
-            int cx = (int) Math.floor(location.x);
-            int cy = (int) Math.floor(location.y);
-            int cw = (int) Math.ceil(location.x + comp.getWidth()) - cx;
-            int ch = (int) Math.ceil(location.y + comp.getHeight()) - cy;
-            g.clip(cx, cy, cw, ch);
-
-            g.translate(comp.getX(), comp.getY());
-            comp.paint(g);
-            g.unclip();
-            g.restore();
-            g.update();
+        if (behavior != null) {
+            behavior.paintComponents(g);
         }
     }
 
@@ -562,8 +560,8 @@ public abstract class Container extends Component {
             );
         }
 
-        if (container instanceof Window) {
-            throw new IllegalArgumentException("The container cannot add a window!");
+        if (container instanceof RootContainer) {
+            throw new IllegalArgumentException("The container cannot add a RootContainer!");
         }
     }
 

@@ -25,7 +25,9 @@
 
 package io.github.juicefries.fct.event;
 
+import io.github.juicefries.fct.util.Listener;
+
 @FunctionalInterface
 public interface WindowSizeListener extends Listener {
-    void size(WindowEvent e);
+    void size(WindowSizeEvent e);
 }

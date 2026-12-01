@@ -307,7 +307,7 @@ public abstract class Graphics implements Initializable {
      *
      * <p>
      *     传入图片与对应的位置与尺寸渲染图片，<br>
-     *     不建议在修改矩阵后使用，仅适合在{@link Window}默认创建的矩阵下使用。
+     *     不建议在修改矩阵后使用，仅适合在原点在左上角的平面矩阵使用
      * </p>
      *
      * @param image 图片
@@ -343,8 +343,6 @@ public abstract class Graphics implements Initializable {
      *     传入图片与对应的位置与尺寸渲染图片，
      *     <br>
      *     使用图片的{@link Image#width()}与{@link Image#height()}作为尺寸，
-     *     <br>
-     *     不建议在修改矩阵后使用，仅适合在{@link Window}默认创建的矩阵下使用，
      *     <br>
      *     该方法会使用图片的原始尺寸显示，不建议使用。
      * </p>

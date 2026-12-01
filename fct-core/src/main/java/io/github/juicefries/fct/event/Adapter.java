@@ -31,6 +31,8 @@
 
 package io.github.juicefries.fct.event;
 
+import io.github.juicefries.fct.util.Listener;
+
 public abstract class Adapter implements Listener {
 
 }

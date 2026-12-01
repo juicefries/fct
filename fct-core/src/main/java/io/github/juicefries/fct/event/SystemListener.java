@@ -27,6 +27,8 @@ package io.github.juicefries.fct.event;
 
 import io.github.juicefries.fct.Sys;
 import java.util.function.Consumer;
+
+import io.github.juicefries.fct.util.Listener;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 

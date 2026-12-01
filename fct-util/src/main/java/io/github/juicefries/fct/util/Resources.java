@@ -42,10 +42,11 @@ import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 
+@Deprecated(since = "1.0.7")
 public final class Resources implements Uninitialized {
 
     private final static Logger log = LogManager.getLogger(Resources.class);
-    private final static Lock lock = Lock.create();
+    private final static Lock lock = Lock.build("Resources");
     private final static AtomicBoolean IGNORE_ROLLBACK_WARNING = new AtomicBoolean(true);
 
     public static void setIgnoreRollbackWarning(boolean val) {

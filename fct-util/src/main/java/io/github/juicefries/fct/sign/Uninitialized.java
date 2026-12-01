@@ -27,11 +27,12 @@ package io.github.juicefries.fct.sign;
 
 /**
  *
- * 非初始化
+ * <h2>Uninitialized</h2>
  *
  * <p>
- *     用于标记实现的类为非初始化类型,
- *     以此表示该类不可或不建议初始化。
+ *     Used to mark implementing classes as non-initializable types,
+ *     <br>
+ *     This indicates that the class is either not allowed or not recommended to be instantiated.
  * </p>
  *
  * @since 0.0.1

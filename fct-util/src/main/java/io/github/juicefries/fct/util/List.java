@@ -43,7 +43,7 @@ import java.util.function.Consumer;
 public class List<E> implements Copyable {
 
     protected final static Object[] NULL_ARRAY = new Object[0];
-    protected final Lock lock = Lock.create("UtilListLock");
+    protected final Lock lock = Lock.build("UtilListLock");
     protected Object[] elements = new Object[0];
 
     @Contract(pure = true)
@@ -215,20 +215,12 @@ public class List<E> implements Copyable {
         return eList;
     }
 
-    @Override
-    @SuppressWarnings("deprecation")
-    @Deprecated(since = "1.0.7",forRemoval = true)
-    public void copy(Copyable template) throws CopyFailedException {
-        if (template == null) {
+    public void copy(List<E> list) throws CopyFailedException {
+        if (list == null) {
             throw new CopyFailedException("list is null!");
         }
         try {
-            //noinspection rawtypes
-            if (!(template instanceof List list)) {
-                throw new CopyFailedException("Incorrect template object!");
-            }
             list.clear();
-            //noinspection unchecked
             forList(list::add);
         } catch (Exception e) {
             throw new CopyFailedException("Copy failed!",e);

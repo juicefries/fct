@@ -25,6 +25,8 @@
 
 package io.github.juicefries.fct.event;
 
+import io.github.juicefries.fct.util.Listener;
+
 @FunctionalInterface
 public interface WindowMinimizedListener extends Listener {
     void minimized(WindowEvent e);

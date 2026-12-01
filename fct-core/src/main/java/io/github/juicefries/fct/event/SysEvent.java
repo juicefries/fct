@@ -31,13 +31,14 @@
 
 package io.github.juicefries.fct.event;
 
+import io.github.juicefries.fct.sign.ApiSign;
 import io.github.juicefries.fct.sign.Copyable;
-import io.github.juicefries.fct.sign.Readonly;
 import java.util.Objects;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
-public final class SysEvent implements EventData, Copyable, Readonly {
+@ApiSign.ReadOnly
+public final class SysEvent implements EventData, Copyable {
 
     public final static long SYS_INIT_EVENT = _event_data_util._build_event_id("SysEvent-Init");
     public final static long SYS_TERMINATE_EVENT = _event_data_util._build_event_id("SysEvent-Terminate");

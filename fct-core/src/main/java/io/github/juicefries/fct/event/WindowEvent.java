@@ -32,10 +32,7 @@
 package io.github.juicefries.fct.event;
 
 import io.github.juicefries.fct.Toolkit;
-import io.github.juicefries.fct.sign.Constant;
-import io.github.juicefries.fct.sign.Copyable;
-import io.github.juicefries.fct.sign.Readonly;
-import io.github.juicefries.fct.sign.Uninitialized;
+import io.github.juicefries.fct.sign.*;
 import io.github.juicefries.fct.util.Util;
 
 import java.io.Serial;
@@ -55,9 +52,9 @@ import org.jetbrains.annotations.NotNull;
  * @version 1.0
  * @author juicefries
  */
+@ApiSign.ReadOnly
 public final class WindowEvent implements EventData,
-        Copyable, Cloneable,
-        Readonly, Constant,
+        Copyable, Cloneable, Constant,
         Uninitialized, Serializable
 {
 

@@ -35,13 +35,16 @@ import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import java.util.function.Consumer;
+
+import io.github.juicefries.fct.sign.Uninitialized;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
-public class Util {
+@Deprecated(since = "1.0.7")
+public final class Util implements Uninitialized {
 
     @Contract("null -> fail")
-    public static <T> @NotNull T newInstance(Class<? extends T> aClass) throws Exception {
+    public static <T> @NotNull T newInstance(Class<? extends T> aClass) {
         if (aClass == null) {
             throw new NullPointerException("Class is null!");
         }
@@ -81,7 +84,7 @@ public class Util {
 
     @Contract(pure = true)
     public static <T> @NotNull Consumer<T> emptyConsumer(T t) {
-        return _ -> {};
+        return emptyConsumer();
     }
 
     @Contract(pure = true)
@@ -157,6 +160,10 @@ public class Util {
 
     public static <T> T cloneFailed(Ret<T> ret) {
         return cloneFailed(ret,"clone failed!");
+    }
+
+    private Util() {
+
     }
 
 }

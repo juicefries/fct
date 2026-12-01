@@ -25,6 +25,8 @@
 
 package io.github.juicefries.fct.event;
 
+import io.github.juicefries.fct.util.Listener;
+
 public interface MouseWheelListener extends Listener {
     void scroll(MouseEvent e);
 }

@@ -41,7 +41,6 @@ import io.github.juicefries.fct.sign.Manager;
 import io.github.juicefries.fct.sign.Uninitialized;
 import io.github.juicefries.fct.util.Array;
 import io.github.juicefries.fct.util.Lock;
-import io.github.juicefries.fct.util.Math;
 import io.github.juicefries.fct.util.Util;
 import java.io.Serial;
 import java.io.Serializable;
@@ -76,7 +75,6 @@ import org.lwjgl.glfw.GLFW;
  * @author juicefries
  */
 @ApiSign.Dangerous(since = "1.0.7.2")
-@Deprecated(since = "1.0.7.2")
 public final class Sys implements Uninitialized, Manager, Serializable {
 
     /**
@@ -102,8 +100,8 @@ public final class Sys implements Uninitialized, Manager, Serializable {
      * 锁
      * @since 0.0.1
      */
-    private final static Lock updateLock = Lock.create("FCT.System.UpdateLock");
-    private final static Lock taskLock = Lock.create("FCT.System.TaskLock");
+    private final static Lock updateLock = Lock.build("FCT.System.UpdateLock");
+    private final static Lock taskLock = Lock.build("FCT.System.TaskLock");
 
     /**
      * 初始化标记

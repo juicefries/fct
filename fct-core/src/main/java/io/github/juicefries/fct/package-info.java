@@ -32,41 +32,6 @@
  *      alt="The following text describes this graphic."
  *      width="160" height="160">
  * </div>
- *
- * <p>
- *     {@code FCT}的核心包，承载了组件体系、绘制体系与布局体系，
- *     以及框架运行所依赖的基础类型与工具类。
- * </p>
- *
- * <p>
- *     组件体系的根是 {@link io.github.juicefries.fct.Component}，
- *     <br>
- *     容器能力由 {@link io.github.juicefries.fct.Container} 提供，
- *     <br>
- *     顶层窗口见 {@link io.github.juicefries.fct.Window} 与 {@link io.github.juicefries.fct.Frame}。
- * </p>
- *
- * <p>
- *     绘制体系以 {@link io.github.juicefries.fct.Graphics} 为抽象接口，
- *     <br>
- *     其中{@link io.github.juicefries.fct.Graphics2D}为2D类型的绘制标准，
- *     <br>
- *     由 {@link io.github.juicefries.fct.GLGraphics2D} 基于 OpenGL 实现；
- *     <br>
- *     填充与颜色见 {@link io.github.juicefries.fct.Paint} 及其实现类。
- * </p>
- *
- * <p>
- *     布局接口为 {@link io.github.juicefries.fct.Layout}，
- *     <br>
- *     具体布局实现位于 {@link io.github.juicefries.fct.layout} 包。
- * </p>
- *
- * <p>
- *     部分文档由ds(AI)生成。
- * </p>
- *
- * @author juicefries
  * @since 0.0.1
  */
 package io.github.juicefries.fct;

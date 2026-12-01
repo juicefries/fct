@@ -31,16 +31,17 @@
 
 package io.github.juicefries.fct.event;
 
+import io.github.juicefries.fct.sign.ApiSign;
 import io.github.juicefries.fct.sign.CopyFailedException;
 import io.github.juicefries.fct.sign.Copyable;
-import io.github.juicefries.fct.sign.Readonly;
 import io.github.juicefries.fct.util.Array;
 import org.intellij.lang.annotations.MagicConstant;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
 
-public class KeyEvent implements EventData, Copyable,Cloneable, Readonly {
+@ApiSign.ReadOnly
+public class KeyEvent implements EventData, Copyable,Cloneable {
 
     // 功能键
     public static final int VK_ESC = 256;
@@ -519,20 +520,8 @@ public class KeyEvent implements EventData, Copyable,Cloneable, Readonly {
 
     // ========================= SBSB =========================
 
-    /**
-     * 复制事件数据到指定事件
-     * @param template 目标事件
-     * @since 0.0.4
-     * @throws CopyFailedException 目标事件不能为{@code null}
-     */
-    @Override
-    public void copy(Copyable template) throws CopyFailedException {
-        if (template == null) {
-            throw new CopyFailedException("event is null!");
-        }
-        if (!(template instanceof KeyEvent e)) {
-            throw new CopyFailedException("Incorrect template object!");
-        }
+
+    private void copy(@NotNull KeyEvent e) {
         e.type = type;
         e.codepoint = codepoint;
         e.key = key;
@@ -550,7 +539,7 @@ public class KeyEvent implements EventData, Copyable,Cloneable, Readonly {
             var e = (KeyEvent) super.clone();
             copy(e);
             return e;
-        } catch (CloneNotSupportedException | CopyFailedException e) {
+        } catch (CloneNotSupportedException e) {
             throw new RuntimeException("clone failed!", e);
         }
     }
@@ -562,13 +551,9 @@ public class KeyEvent implements EventData, Copyable,Cloneable, Readonly {
      */
     @Override
     public KeyEvent copy() {
-        try {
-            var e = create();
-            copy(e);
-            return e;
-        } catch (CopyFailedException ex) {
-            throw new RuntimeException("An error occurred while copying!",ex);
-        }
+        var e = create();
+        copy(e);
+        return e;
     }
 
 }

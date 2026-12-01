@@ -5,8 +5,8 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>io.github.juicefries</groupId>
-    <artifactId>fct</artifactId>
-    <version>1.0.7.2</version>
+    <artifactId>fct-core</artifactId>
+    <version>1.0.8</version>
     <packaging>jar</packaging>
 
     <name>Fan Concept Toolkit</name>
@@ -139,13 +139,13 @@
         <dependency>
             <groupId>io.github.juicefries</groupId>
             <artifactId>fct-util</artifactId>
-            <version>1.0.6</version>
+            <version>1.0.7</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>io.github.juicefries</groupId>
             <artifactId>fct-lwjgl</artifactId>
-            <version>1.0.5</version>
+            <version>1.0.6</version>
             <scope>provided</scope>
         </dependency>
     </dependencies>

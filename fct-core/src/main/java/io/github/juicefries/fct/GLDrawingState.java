@@ -43,7 +43,6 @@ import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GL32;
-import org.lwjgl.opengl.GL33;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
@@ -89,7 +88,7 @@ public class GLDrawingState extends DrawingState {
 
     // ========================= 生命周期 =========================
 
-    private final Lock stateLock = Lock.create();
+    private final Lock stateLock = Lock.build("GLDrawingState");
     private final AtomicBoolean bound = new AtomicBoolean(false);
     long glContext;
 
@@ -520,9 +519,6 @@ public class GLDrawingState extends DrawingState {
             if (bound.get()) {
                 throw new IllegalDrawingStateException("Duplicate binding!");
             }
-        }
-        if (val instanceof Window window) {
-            return bindContext(window.window);
         }
         if (val instanceof Long context) {
             return bindContext(context);

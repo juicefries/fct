@@ -31,24 +31,250 @@
 
 package io.github.juicefries.fct.lwjgl;
 
+import io.github.juicefries.fct.sign.Copyable;
 import io.github.juicefries.fct.util.Lock;
-import java.util.ArrayList;
-import java.util.List;
+
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
 
-public class WindowHint {
+public final class WindowHint implements Copyable {
 
 
     private final static Map<String, Integer> mapping = new ConcurrentHashMap<>();
     private final static Map<Integer, String> nameMapping = new ConcurrentHashMap<>();
-    private final static Lock lock = Lock.create();
+    private final static Lock lock = Lock.build("WindowHint");
 
     static {
         initMapping();
+    }
+
+    // ========================= 窗口 =========================
+
+    public final static WindowHint RESIZABLE = create("resizable", true);
+    public final static WindowHint VISIBLE = create("visible", false);
+    public final static WindowHint DECORATED = create("decorated", true);
+    public final static WindowHint FOCUSED = create("focused", true);
+    public final static WindowHint AUTO_ICONIFY = create("autoIconify", true);
+    public final static WindowHint FLOATING = create("floating", false);
+    public final static WindowHint MAXIMIZED = create("maximized", false);
+    public final static WindowHint CENTER_CURSOR = create("centerCursor", true);
+    public final static WindowHint TRANSPARENT_FRAMEBUFFER = create("transparentFramebuffer", false);
+    public final static WindowHint FOCUS_ON_SHOW = create("focusOnShow", true);
+    public final static WindowHint SCALE_TO_MONITOR = create("scaleToMonitor", false);
+    public final static WindowHint SCALE_FRAMEBUFFER = create("scaleFramebuffer", true);
+    public final static WindowHint MOUSE_PASSTHROUGH = create("mousePassthrough", false);
+    public final static WindowHint POSITION_X = create("positionX", GLFW.GLFW_ANY_POSITION);
+    public final static WindowHint POSITION_Y = create("positionY", GLFW.GLFW_ANY_POSITION);
+
+    // ========================= 帧缓冲 =========================
+
+    public final static WindowHint RED_BITS = create("redBits", 8);
+    public final static WindowHint GREEN_BITS = create("greenBits", 8);
+    public final static WindowHint BLUE_BITS = create("blueBits", 8);
+    public final static WindowHint ALPHA_BITS = create("alphaBits", 8);
+    public final static WindowHint DEPTH_BITS = create("depthBits", 24);
+    public final static WindowHint STENCIL_BITS = create("stencilBits", 8);
+    public final static WindowHint ACCUM_RED_BITS = create("accumRedBits", 0);
+    public final static WindowHint ACCUM_GREEN_BITS = create("accumGreenBits", 0);
+    public final static WindowHint ACCUM_BLUE_BITS = create("accumBlueBits", 0);
+    public final static WindowHint ACCUM_ALPHA_BITS = create("accumAlphaBits", 0);
+    public final static WindowHint AUX_BUFFERS = create("auxBuffers", 0);
+    public final static WindowHint STEREO = create("stereo", false);
+    public final static WindowHint SAMPLES = create("samples", 0);
+    public final static WindowHint SRGB_CAPABLE = create("srgbCapable", false);
+    public final static WindowHint DOUBLE_BUFFER = create("doubleBuffer", true);
+    public final static WindowHint REFRESH_RATE = create("refreshRate", GLFW.GLFW_DONT_CARE);
+
+    // ========================= 上下文 =========================
+
+    public final static WindowHint CLIENT_API = create("clientApi", GLFW.GLFW_OPENGL_API);
+    public final static WindowHint CONTEXT_CREATION_API = create("contextCreationApi", GLFW.GLFW_NATIVE_CONTEXT_API);
+    public final static WindowHint CONTEXT_VERSION_MAJOR = create("contextVersionMajor", 1);
+    public final static WindowHint CONTEXT_VERSION_MINOR = create("contextVersionMinor", 0);
+    public final static WindowHint CONTEXT_ROBUSTNESS = create("contextRobustness", GLFW.GLFW_NO_ROBUSTNESS);
+    public final static WindowHint CONTEXT_RELEASE_BEHAVIOR = create("contextReleaseBehavior", GLFW.GLFW_ANY_RELEASE_BEHAVIOR);
+    public final static WindowHint OPENGL_FORWARD_COMPAT = create("openglForwardCompat", false);
+    public final static WindowHint OPENGL_DEBUG_CONTEXT = create("openglDebugContext", false);
+    public final static WindowHint OPENGL_PROFILE = create("openglProfile", GLFW.GLFW_OPENGL_ANY_PROFILE);
+    public final static WindowHint CONTEXT_NO_ERROR = create("contextNoError", false);
+
+    // ========================= 平台专属 =========================
+
+    public final static WindowHint WIN32_KEYBOARD_MENU = create("win32KeyboardMenu", false);
+    public final static WindowHint WIN32_SHOW_DEFAULT = create("win32ShowDefault", false);
+    public final static WindowHint COCOA_GRAPHICS_SWITCHING = create("cocoaGraphicsSwitching", false);
+
+    int hint;
+    int value;
+
+    @Contract(pure = true)
+    public WindowHint(int hint, int value) {
+        this.hint = hint;
+        this.value = value;
+    }
+
+    public WindowHint(int hint,boolean value) {
+        this(hint,convert(value));
+    }
+
+    @Contract("null, _ -> fail")
+    public WindowHint(String hint, int value) {
+        if (hint == null) {
+            throw new NullPointerException("hint is null!");
+        }
+        if (hint.isEmpty()) {
+            throw new IllegalArgumentException("Cannot be an empty string!");
+        }
+        this(toHint(hint),value);
+    }
+
+    @Contract("null, _ -> fail")
+    public WindowHint(String hint, boolean value) {
+        if (hint == null) {
+            throw new NullPointerException("hint is null!");
+        }
+        if (hint.isEmpty()) {
+            throw new IllegalArgumentException("Cannot be an empty string!");
+        }
+        this(hint,convert(value));
+    }
+
+    @Contract(pure = true)
+    public int hint() {
+        return hint;
+    }
+    
+    @Contract(pure = true)
+    public int value() {
+        return value;
+    }
+    
+    @Contract(pure = true)
+    public @NotNull String toName() {
+        return toHintName(hint);
+    }
+    
+    @Contract(" -> new")
+    public @NotNull WindowHint copy() {
+        return new WindowHint(hint(),value());
+    }
+    
+    @Override
+    public @NotNull String toString() {
+        return "WindowHint-%s[value=%d]".formatted(toHintName(hint), value);
+    }
+    @Override
+    public boolean equals(Object o) {
+        if (o == null) return false; 
+        if (!(o instanceof WindowHint that)) return false;
+        return hint == that.hint && value == that.value;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(hint, value);
+    }
+    
+    public void apply() {
+        GLFW.glfwWindowHint(hint(),value());
+    }
+    
+    @Contract("_ -> new")
+    public @NotNull WindowHint set(int value) {
+        return new WindowHint(this.hint(),value);
+    }
+    
+    @Contract("_ -> new")
+    public @NotNull WindowHint set(boolean value) {
+        return set(convert(value));
+    }
+
+    // ========================= UTIL =========================
+
+    public static void reset() {
+        GLFW.glfwDefaultWindowHints();
+    }
+
+    @Contract("null, _ -> fail")
+    public static @NotNull WindowHint create(String hint, int value) {
+        if (hint == null) {
+            throw new NullPointerException("hint is null!");
+        }
+        if (hint.isEmpty()) {
+            throw new IllegalArgumentException("Cannot be an empty string!");
+        }
+        var val = toHint(hint);
+        return new WindowHint(val,value);
+    }
+
+    @Contract("null, _ -> fail")
+    public static @NotNull WindowHint create(String hint, boolean value) {
+        return create(hint,convert(value));
+    }
+    
+    @Contract("null -> fail")
+    public static @NotNull WindowHint create(String hint) {
+        return create(hint,false);
+    }
+
+    @Contract("null -> fail")
+    public static int toHint(String hint) {
+        if (hint == null) {
+            throw new NullPointerException("hint is null!");
+        }
+        if (hint.isEmpty()) {
+            throw new IllegalArgumentException("Cannot be an empty string!");
+        }
+        if (!mapping.containsKey(hint)) {
+            throw new IllegalArgumentException("Unsupported hint! hint: %s.".formatted(hint));
+        }
+        var _hint_value = mapping.get(hint);
+        if (_hint_value == null) {
+            throw new NullPointerException("The constant for the hint mapping is null!");
+        }
+        return _hint_value;
+    }
+
+    @Contract(pure = true)
+    public static @NotNull String toHintName(int hint) {
+        String name = nameMapping.get(hint);
+        return name != null ? name : "0x%08X".formatted(hint);
+    }
+
+
+    @Contract(pure = true)
+    public static int convert(boolean bool) {
+        if (bool) return GLFW.GLFW_TRUE;
+        return GLFW.GLFW_FALSE;
+    }
+
+    @Contract(pure = true)
+    public static boolean convert(int integer) {
+        return integer == GLFW.GLFW_TRUE;
+    }
+
+    public static void addMapping(String name, int hint) {
+        synchronized (lock) {
+            mapping.put(name, hint);
+            nameMapping.putIfAbsent(hint, name);
+        }
+    }
+
+    private static void clearMapping() {
+        synchronized (lock) {
+            mapping.clear();
+            nameMapping.clear();
+        }
+    }
+
+    // 用来触发类加载
+    @Contract(pure = true)
+    public static void initialize() {
+
     }
 
     private static void initMapping() {
@@ -105,101 +331,6 @@ public class WindowHint {
         addMapping("win32KeyboardMenu", GLFW.GLFW_WIN32_KEYBOARD_MENU);
         addMapping("win32ShowDefault", GLFW.GLFW_WIN32_SHOWDEFAULT);
         addMapping("cocoaGraphicsSwitching", GLFW.GLFW_COCOA_GRAPHICS_SWITCHING);
-    }
-
-
-    public WindowHint() {
-
-    }
-
-    final List<Hint> hints = new ArrayList<>();
-
-    public void add(String hint,int val) {
-        hints.add(hint(hint, val));
-    }
-
-    public void remove(String hint) {
-        int _hint_id = mapping.get(hint);
-        Hint _hint = null;
-        for (var _hint_val : hints) {
-            if (_hint_val == null) continue;
-            if (_hint_val.hint() == _hint_id) _hint = _hint_val;
-        }
-        hints.remove(_hint);
-    }
-
-    public String toHints() {
-        StringBuilder text = new StringBuilder();
-        text.append("{");
-
-        for (var hint : hints) {
-            text.append("\"%s\":\"%d\",".formatted(toHintName(hint.hint()), hint.value()));
-        }
-
-        text.append("}");
-
-        return text.toString();
-    }
-
-
-
-    @Override
-    public String toString() {
-        return "%s%s".formatted(getClass().getCanonicalName(), toHints());
-    }
-
-
-    // ========================= UTIL =========================
-
-    @Contract("null, _ -> fail")
-    public static @NotNull Hint hint(String hint, int val) {
-        if (hint == null) {
-            throw new NullPointerException("hint is null!");
-        }
-        return Hint.create(mapping.get(hint),val);
-    }
-
-    @Contract("null, _ -> fail")
-    public static @NotNull Hint hint(String hint, boolean val) {
-        return hint(hint,convert(val));
-    }
-
-    @Contract(pure = true)
-    public static @NotNull String toHintName(int hint) {
-        String name = nameMapping.get(hint);
-        return name != null ? name : "0x%08X".formatted(hint);
-    }
-
-
-    @Contract(pure = true)
-    public static int convert(boolean bool) {
-        if (bool) return GLFW.GLFW_TRUE;
-        return GLFW.GLFW_FALSE;
-    }
-
-    @Contract(pure = true)
-    public static boolean convert(int integer) {
-        return integer == GLFW.GLFW_TRUE;
-    }
-
-    public static void addMapping(String name, int hint) {
-        synchronized (lock) {
-            mapping.put(name, hint);
-            nameMapping.putIfAbsent(hint, name);
-        }
-    }
-
-    private static void clearMapping() {
-        synchronized (lock) {
-            mapping.clear();
-            nameMapping.clear();
-        }
-    }
-
-    // 用来触发类加载
-    @Contract(pure = true)
-    public static void initialize() {
-
     }
 
 }
